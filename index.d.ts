@@ -423,6 +423,12 @@ export declare function lockCallback(cb: (dataId: number) => void): Extension;
 
 export declare function locksExpiredCallback(cb: (clipDataIds: Uint32Array) => void): Extension;
 
+/** Largest `phoneSend()` payload, in bytes. */
+export declare const MAX_PHONE_MESSAGE_SIZE: number;
+
+/** Contacts in one touch frame. */
+export declare const MAX_TOUCH_CONTACTS = 10;
+
 /**
  * Storage backend that streams download chunks to the Origin Private File
  * System (OPFS).
@@ -495,6 +501,15 @@ export declare class OpfsStorageBackend implements FileStorageBackend {
 }
 
 export declare function outboundMessageSizeLimit(limit: number): Extension;
+
+/** Receives every `AKTPHONE` message the phone sends, one call per message, after the session loop ran. */
+export declare function phoneMessageCallback(callback: (message: Uint8Array) => void): Extension;
+
+/** Sends one `AKTPHONE` message of 1 to `MAX_PHONE_MESSAGE_SIZE` bytes. */
+export declare function phoneSend(bytes: Uint8Array): Extension;
+
+/** Makes the session a phone session: RDPEI touch input and the `AKTPHONE` channel. */
+export declare function phoneSession(): Extension;
 
 export declare function preConnectionBlob(pcb: string): Extension;
 
@@ -1225,6 +1240,20 @@ export declare function submitFileContents(params: {
     is_error: boolean;
     data: Uint8Array;
 }): Extension;
+
+export declare interface TouchContact {
+    /** The finger, 0 to 255; one contact per id in a frame. A finger keeps its id from `down` to `up`/`cancel`. */
+    id: number;
+    /** Rounded to the nearest desktop pixel; signed 16-bit after rounding. */
+    x: number;
+    y: number;
+    state: TouchState;
+}
+
+/** Sends one touch frame: 1 to `MAX_TOUCH_CONTACTS` contacts, each finger once. */
+export declare function touchFrame(contacts: TouchContact[]): Extension;
+
+export declare type TouchState = 'down' | 'move' | 'up' | 'cancel';
 
 /**
  * Progress information for file transfer operations.
